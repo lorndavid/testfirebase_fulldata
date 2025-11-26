@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ប្រព័ន្ធគ្រប់គ្រងនិស្សិត (Student Management System)</title>
+    
+    <!-- CSS Frameworks & Fonts -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Inter:wght@300;400;500;600;700&family=Moul&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+
+    <style>
+        :root {
+            /* Light Mode Variables - Pure White Theme */
+            --primary-color: #4338ca; 
+            --primary-light: #e0e7ff;
+            --secondary-bg: #ffffff; /* Changed to Pure White */
+            --surface-color: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --input-bg: #f8fafc; /* Slightly grey inputs for contrast on white */
+            --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+            --glass-bg: rgba(255, 255, 255, 0.95);
+        }
+
+        body {
+            background-color: var(--secondary-bg);
+            font-family: 'Battambang', 'Inter', sans-serif;
+            color: var(--text-main);
+            padding-bottom: 120px;
+            line-height: 1.6;
+        }
+
+        /* Font Helper for Headers */
+        .font-moul {
+            font-family: 'Moul', cursive;
+            letter-spacing: 0.5px;
+            line-height: 1.4;
+        }
+
+        /* --- HEADER --- */
+        .app-header {
+            background: var(--surface-color);
+            border-bottom: 1px solid var(--border-color);
+            height: 70px;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .header-title {
+            color: var(--primary-color);
+            font-size: 1.1rem;
+        }
+
+        .icon-btn {
+            width: 42px; height: 42px;
+            border-radius: 12px;
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--text-muted);
+            transition: all 0.2s;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .icon-btn:hover {
+            background: var(--primary-light);
+            color: var(--primary-color);
+        }
+
+        /* Search Overlay */
+        .search-overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--surface-color);
+            display: flex; align-items: center; padding: 0 15px;
+            opacity: 0; visibility: hidden; transform: translateY(-10px);
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 1001;
+        }
+        .search-overlay.active { opacity: 1; visibility: visible; transform: translateY(0); }
+
+        .pro-search-input {
+            border: 2px solid var(--border-color);
+            background: var(--input-bg);
+            color: var(--text-main);
+            border-radius: 14px;
+            padding: 12px 20px 12px 45px;
+            width: 100%;
+            font-family: 'Battambang', sans-serif;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .pro-search-input:focus { border-color: var(--primary-color); background: white; }
+
+        /* --- CARDS --- */
+        .student-card {
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            padding: 24px 16px;
+            text-align: center;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+            height: 100%;
+            cursor: pointer;
+            box-shadow: var(--shadow-sm); /* Enhanced shadow for white bg */
+        }
+        .student-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--primary-color);
+        }
+
+        .card-img-circle {
+            width: 85px; height: 85px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--border-color);
+            margin-bottom: 12px;
+            transition: border-color 0.3s;
+        }
+        .student-card:hover .card-img-circle { border-color: var(--primary-color); }
+
+        .student-name {
+            font-weight: 700;
+            color: var(--text-main);
+            font-size: 1.05rem;
+            margin-bottom: 6px;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+            font-family: 'Battambang', sans-serif;
+        }
+
+        .id-badge {
+            background: var(--primary-light);
+            color: var(--primary-color);
+            padding: 5px 14px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            display: inline-block;
+        }
+
+        /* --- BOTTOM NAV --- */
+        .bottom-nav-pill {
+            pointer-events: auto;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            padding: 12px 30px;
+            border-radius: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            display: flex; gap: 40px; align-items: center;
+            border: 1px solid var(--border-color);
+        }
+        .bottom-nav-wrapper {
+            position: fixed; bottom: 30px; left: 0; width: 100%;
+            display: flex; justify-content: center; z-index: 1030; pointer-events: none;
+        }
+        .nav-item {
+            color: var(--text-muted); cursor: pointer; display: flex; flex-direction: column; align-items: center;
+            transition: transform 0.2s, color 0.2s;
+        }
+        .nav-item.active { color: var(--primary-color); transform: translateY(-2px); }
+        .nav-item i { font-size: 1.4rem; margin-bottom: 2px; }
+        .nav-item span { font-family: 'Battambang', sans-serif; font-size: 0.75rem; font-weight: 600; }
+
+        /* --- MODALS & FORM UI --- */
+        .modal-content {
+            background-color: var(--surface-color);
+            color: var(--text-main);
+            border: none;
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .detail-header {
+            background: var(--surface-color);
+            border-bottom: 1px solid var(--border-color);
+            padding: 15px 20px;
+            display: flex; justify-content: space-between; align-items: center;
+            position: sticky; top: 0; z-index: 100;
+        }
+
+        /* Profile Section */
+        .profile-cover {
+            background: linear-gradient(135deg, var(--primary-color) 0%, #a5b4fc 100%);
+            height: 140px;
+            border-radius: 0 0 40% 40% / 30px;
+            margin-bottom: 130px;
+        }
+
+        /* Form Styling */
+        .form-section-title {
+            font-family: 'Moul', cursive;
+            font-size: 1rem;
+            color: var(--primary-color);
+            margin: 40px 0 20px 0;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .custom-label {
+            font-family: 'Battambang', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .custom-input {
+            width: 100%;
+            padding: 14px 18px;
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            background: var(--input-bg);
+            color: var(--text-main);
+            font-family: 'Battambang', sans-serif;
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+        .custom-input:focus {
+            border-color: var(--primary-color);
+            outline: none;
+            box-shadow: 0 0 0 4px var(--primary-light);
+            background: white;
+        }
+
+        .btn-save {
+            background: var(--primary-color);
+            color: white;
+            border-radius: 12px;
+            padding: 10px 24px;
+            font-family: 'Battambang', sans-serif;
+            font-weight: 700;
+            border: none;
+            box-shadow: 0 4px 10px rgba(79, 70, 229, 0.3);
+            transition: transform 0.1s;
+        }
+        .btn-save:active { transform: scale(0.96); }
+        
+        /* Stats */
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            text-align: center;
+            box-shadow: var(--shadow-sm);
+        }
+        .stat-list-item {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px dashed var(--border-color);
+            font-family: 'Battambang', sans-serif;
+        }
+        .stat-list-item:last-child { border-bottom: none; }
+        .stat-badge {
+            background: var(--primary-light);
+            color: var(--primary-color);
+            padding: 2px 10px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        /* FAB */
+        .fab-up {
+            width: 50px; height: 50px;
+            background: var(--primary-color);
+            color: white;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            border: none;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            cursor: pointer;
+            opacity: 0; transform: translateY(20px);
+            transition: all 0.3s;
+        }
+        .fab-up.show { opacity: 1; transform: translateY(0); }
+        
+        .filter-chip {
+            padding: 10px 20px;
+            background: var(--input-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 50px;
+            color: var(--text-main);
+            margin: 6px; display: inline-block; cursor: pointer;
+            font-family: 'Battambang', sans-serif;
+            font-weight: 500;
+        }
+        .filter-chip.active {
+            background: var(--primary-color); color: white; border-color: var(--primary-color);
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header class="app-header">
+        <div class="header-content w-100 d-flex justify-content-between align-items-center" id="headerContent">
+            <div class="d-flex align-items-center gap-3">
+                <div style="width: 40px; height: 40px; background: var(--primary-color); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: white; box-shadow: 0 4px 10px rgba(79, 70, 229, 0.3);">
+                    <i class="fas fa-graduation-cap fa-lg"></i>
+                </div>
+                <!-- Moul Font for Header -->
+                <span class="header-title font-moul">បញ្ជីឈ្មោះនិស្សិត</span>
+            </div>
+            <div class="d-flex gap-2">
+                <button class="icon-btn" id="searchTriggerBtn"><i class="fas fa-search fa-lg"></i></button>
+            </div>
+        </div>
+        
+        <!-- Search Overlay -->
+        <div class="search-overlay" id="searchOverlay">
+            <button class="icon-btn me-3" id="closeSearchBtn"><i class="fas fa-arrow-left fa-lg"></i></button>
+            <div class="w-100 position-relative">
+                <i class="fas fa-search position-absolute text-muted" style="left: 18px; top: 16px;"></i>
+                <input type="text" id="searchInput" class="pro-search-input" placeholder="ស្វែងរកឈ្មោះ ឬ អត្តលេខ..." autocomplete="off">
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="container mt-4">
+        <!-- Skeleton Loading State -->
+        <div class="row g-3" id="loadingSkeleton">
+            <!-- JS will inject skeleton -->
+        </div>
+
+        <!-- Real Data Grid -->
+        <div class="row g-3" id="studentGrid" style="display: none;"></div>
+    </div>
+
+    <!-- Floating Navigation -->
+    <div class="bottom-nav-wrapper">
+        <div class="bottom-nav-pill">
+            <div class="nav-item active" id="navUsers">
+                <i class="fas fa-user-graduate"></i>
+                <span>និស្សិត</span>
+            </div>
+            <div class="nav-item" id="navFilter">
+                <i class="fas fa-filter"></i>
+                <span>ចម្រោះ</span>
+            </div>
+            <div class="nav-item" id="navStats">
+                <i class="fas fa-chart-pie"></i>
+                <span>ស្ថិតិ</span>
+            </div>
+        </div>
+        <div style="position: absolute; right: 20px; pointer-events: auto;">
+            <button class="fab-up" id="backToTopBtn"><i class="fas fa-arrow-up"></i></button>
+        </div>
+    </div>
+
+    <!-- Filter Modal -->
+    <div class="modal fade" id="filterModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content p-4">
+                <div class="modal-header border-0 p-0 mb-3">
+                    <h5 class="fw-bold m-0 font-moul text-primary">ចម្រោះតាមថ្នាក់</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-0">
+                    <p class="text-muted small mb-3">ជ្រើសរើសថ្នាក់រៀនដើម្បីបង្ហាញបញ្ជី៖</p>
+                    <div id="filterChipsContainer"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Modal (Updated) -->
+    <div class="modal fade" id="statsModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content p-4">
+                <div class="modal-header border-0 p-0 mb-4">
+                    <h5 class="fw-bold m-0 font-moul text-primary">ស្ថិតិ (Statistics)</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-0">
+                    
+                    <!-- Basic Count -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-12">
+                            <div class="stat-card bg-light border-0">
+                                <div class="stat-value" id="statTotal" style="font-size: 2.5rem; color: var(--text-main);">0</div>
+                                <div class="stat-label text-muted">សិស្សសរុប (Total)</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="stat-card">
+                                <div class="stat-value text-primary" id="statMale" style="font-size: 1.5rem;">0</div>
+                                <div class="stat-label text-muted" style="font-size: 0.8rem;">ប្រុស (Male)</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="stat-card">
+                                <div class="stat-value text-danger" id="statFemale" style="font-size: 1.5rem;">0</div>
+                                <div class="stat-label text-muted" style="font-size: 0.8rem;">ស្រី (Female)</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Generation Stats -->
+                    <h6 class="fw-bold text-primary font-moul mb-3 border-bottom pb-2">ជំនាន់ (Generations)</h6>
+                    <div id="genStatsContainer" class="mb-4"></div>
+
+                    <!-- Role Stats -->
+                    <h6 class="fw-bold text-primary font-moul mb-3 border-bottom pb-2">តួនាទី (Roles)</h6>
+                    <div id="roleStatsContainer" class="mb-4"></div>
+
+                    <!-- Province Stats -->
+                    <h6 class="fw-bold text-primary font-moul mb-3 border-bottom pb-2">ចំនួនមកពីខេត្តទាំងអស់ (Provinces)</h6>
+                    <div id="provinceStatsContainer" class="mb-4"></div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit/Detail Modal (Fullscreen) -->
+    <div class="modal fade" id="detailModal" tabindex="-1">
+        <div class="modal-dialog modal-fullscreen">
+            <div class="modal-content">
+                
+                <!-- Sticky Header -->
+                <div class="detail-header">
+                    <button type="button" class="icon-btn" data-bs-dismiss="modal"><i class="fas fa-arrow-left fa-lg"></i></button>
+                    <div class="fw-bold font-moul text-primary" style="font-size: 1.1rem;">កែប្រែព័ត៌មាន</div>
+                    <div class="d-flex gap-2">
+                        <button class="icon-btn text-danger" id="btnDelete"><i class="fas fa-trash-alt fa-lg"></i></button>
+                        <button class="btn-save" id="btnSave">រក្សាទុក</button>
+                    </div>
+                </div>
+
+                <div class="modal-body p-0 pb-5 overflow-auto">
+                    <form id="editForm">
+                        <input type="hidden" id="editKey">
+                        
+                        <!-- Profile Cover & Avatar -->
+                        <div class="position-relative">
+                            <div class="profile-cover"></div>
+                            
+                            <!-- Avatar Container - Centered and Absolute -->
+                            <div class="position-absolute w-100 text-center" style="top: 80px;">
+                                <div class="position-relative d-inline-block">
+                                    <img src="" id="editImgPreview" class="card-img-circle" style="width: 120px; height: 120px; border-width: 5px; background: var(--surface-color); box-shadow: var(--shadow-md);">
+                                    <div style="position: absolute; bottom: 10px; right: 0; background: var(--text-main); color: var(--surface-color); width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 3px solid var(--surface-color); cursor: pointer;">
+                                        <i class="fas fa-camera"></i>
+                                    </div>
+                                </div>
+                                <h5 class="mt-3 fw-bold mb-1 font-moul" id="headerName" style="color: var(--text-main); font-size: 1.2rem;">ឈ្មោះ</h5>
+                                <span class="badge rounded-pill mt-1" id="headerId" style="background: var(--primary-light); color: var(--primary-color); padding: 6px 16px; font-size: 0.9rem;">ID</span>
+                            </div>
+                        </div>
+
+                        <!-- Form Fields -->
+                        <div class="container px-4 mt-2">
+                            
+                            <!-- Personal Info -->
+                            <div class="form-section-title">ព័ត៌មានផ្ទាល់ខ្លួន (Personal)</div>
+                            
+                            <div class="row g-3">
+                                <div class="col-12">
+                                    <div class="custom-input-group">
+                                        <label class="custom-label">អត្តលេខ-DI (ID Key)</label>
+                                        <input type="text" class="custom-input" id="editDiId">
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="custom-input-group">
+                                        <label class="custom-label">គោត្តនាម និងនាម (Khmer Name)</label>
+                                        <input type="text" class="custom-input" id="editNameKh">
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="custom-input-group">
+                                        <label class="custom-label">អក្សរឡាតាំង (Latin Name)</label>
+                                        <input type="text" class="custom-input" id="editNameEn">
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="custom-input-group">
+                                        <label class="custom-label">ភេទ (Gender)</label>
+                                        <select class="custom-input" id="editGender">
+                                            <option value="ប្រុស">ប្រុស (Male)</option>
+                                            <option value="ស្រី">ស្រី (Female)</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="custom-input-group">
+                                        <label class="custom-label">ថ្ងៃខែឆ្នាំកំណើត (DOB)</label>
+                                        <input type="text" class="custom-input" id="editDob">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="custom-input-group mt-3">
+                                <label class="custom-label">ទីកន្លែងកំណើត (POB)</label>
+                                <input type="text" class="custom-input" id="editPob">
+                            </div>
+                            <div class="custom-input-group mt-3">
+                                <label class="custom-label">ឪពុកម្តាយ (Parents)</label>
+                                <input type="text" class="custom-input" id="editParents">
+                            </div>
+
+                            <!-- Academic Info -->
+                            <div class="form-section-title">ព័ត៌មានសិក្សា (Academic)</div>
+                            
+                            <div class="row g-3">
+                                <div class="col-6">
+                                    <div class="custom-input-group">
+                                        <label class="custom-label">ស្ថានភាព (Status)</label>
+                                        <select class="custom-input" id="editStatus">
+                                            <option value="កំពុងសិក្សា">កំពុងសិក្សា</option>
+                                            <option value="បានបញ្ចប់ការសិក្សា">បានបញ្ចប់ការសិក្សា</option>
+                                            <option value="បានឈប់រៀន">បានឈប់រៀន</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="custom-input-group">
+                                        <label class="custom-label">ជំនាន់ (Generation)</label>
+                                        <select class="custom-input" id="editGeneration">
+                                            <option value="">ជ្រើសរើស...</option>
+                                            <option value="ទី១">ទី១</option>
+                                            <option value="ទី២">ទី២</option>
+                                            <option value="ទី៣">ទី៣</option>
+                                            <option value="ទី៤">ទី៤</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="custom-input-group">
+                                        <label class="custom-label">ឆ្នាំសិក្សា (Year)</label>
+                                        <select class="custom-input" id="editYear">
+                                            <option value="ឆ្នាំទី១">ឆ្នាំទី១</option>
+                                            <option value="ឆ្នាំទី២">ឆ្នាំទី២</option>
+                                            <option value="ឆ្នាំទី៣">ឆ្នាំទី៣</option>
+                                            <option value="ឆ្នាំទី៤">ឆ្នាំទី៤</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="custom-input-group">
+                                        <label class="custom-label">ថ្នាក់រៀន (Class)</label>
+                                        <input type="text" class="custom-input" id="editClass">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="custom-input-group mt-3">
+                                <label class="custom-label">ជំនាញ (Major)</label>
+                                <input type="text" class="custom-input" id="editMajor">
+                            </div>
+                            
+                            <div class="custom-input-group mt-3">
+                                <label class="custom-label">អត្តលេខ-DUC</label>
+                                <input type="text" class="custom-input" id="editDucId">
+                            </div>
+
+                            <!-- Work & Attendance -->
+                            <div class="form-section-title">ការងារ និង វត្តមាន (Work)</div>
+                            
+                            <div class="row g-2">
+                                <div class="col-4">
+                                    <div class="custom-input-group">
+                                        <label class="custom-label">ក្រុម (Group)</label>
+                                        <input type="text" class="custom-input" id="editGroupDI">
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="custom-input-group">
+                                        <label class="custom-label">ជួរ (Row)</label>
+                                        <input type="text" class="custom-input" id="editRow">
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="custom-input-group">
+                                        <label class="custom-label">កុំព្យូទ័រ (PC)</label>
+                                        <input type="text" class="custom-input" id="editPC">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="custom-input-group mt-3">
+                                <label class="custom-label">ផ្នែក / តួនាទី</label>
+                                <div class="input-group">
+                                    <input type="text" class="custom-input rounded-end-0" placeholder="ផ្នែក (Dept)" id="editDepartment">
+                                    <input type="text" class="custom-input rounded-start-0 border-start-0" placeholder="តួនាទី (Role)" id="editRole">
+                                </div>
+                            </div>
+
+                            <!-- Schedule -->
+                            <div class="form-section-title">កាលវិភាគ (Schedule)</div>
+                            <div class="accordion mb-3 shadow-sm rounded-4" id="scheduleAccordion">
+                                <div class="accordion-item border-0 rounded-4 overflow-hidden" style="background: var(--surface-color);">
+                                    <h2 class="accordion-header">
+                                        <button class="accordion-button collapsed fw-bold" style="background: var(--surface-color); color: var(--text-main); font-family: 'Battambang';" type="button" data-bs-toggle="collapse" data-bs-target="#collapseSchedule">
+                                            បង្ហាញកាលវិភាគប្រចាំសប្តាហ៍
+                                        </button>
+                                    </h2>
+                                    <div id="collapseSchedule" class="accordion-collapse collapse" data-bs-parent="#scheduleAccordion">
+                                        <div class="accordion-body" style="background: var(--input-bg);">
+                                            <div class="row g-2">
+                                                <div class="col-6"><label class="small text-muted fw-bold mb-1">ចន្ទ</label><select class="custom-input form-select-sm" id="dayMon"></select></div>
+                                                <div class="col-6"><label class="small text-muted fw-bold mb-1">អង្គារ៍</label><select class="custom-input form-select-sm" id="dayTue"></select></div>
+                                                <div class="col-6"><label class="small text-muted fw-bold mb-1">ពុធ</label><select class="custom-input form-select-sm" id="dayWed"></select></div>
+                                                <div class="col-6"><label class="small text-muted fw-bold mb-1">ប្រហសប្បត្តិ៍</label><select class="custom-input form-select-sm" id="dayThu"></select></div>
+                                                <div class="col-6"><label class="small text-muted fw-bold mb-1">សុក្រ</label><select class="custom-input form-select-sm" id="dayFri"></select></div>
+                                                <div class="col-6"><label class="small text-muted fw-bold mb-1">សៅរ៍</label><select class="custom-input form-select-sm" id="daySat"></select></div>
+                                                <div class="col-12"><label class="small text-muted fw-bold mb-1">អាទិត្យ</label><select class="custom-input form-select-sm" id="daySun"></select></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Contact -->
+                            <div class="form-section-title">ទំនាក់ទំនង (Contact)</div>
+                            <div class="custom-input-group">
+                                <label class="custom-label"><i class="fab fa-telegram text-primary"></i> តេឡេក្រាម (Telegram)</label>
+                                <input type="text" class="custom-input" id="editTelegram">
+                            </div>
+                            <div class="custom-input-group mt-3">
+                                <label class="custom-label"><i class="fas fa-envelope text-warning"></i> អ៊ីមែល (Email)</label>
+                                <input type="text" class="custom-input" id="editEmail">
+                            </div>
+                            <div class="custom-input-group mt-3">
+                                <label class="custom-label"><i class="fas fa-image text-success"></i> តំណភ្ជាប់រូបភាព (Image URL)</label>
+                                <input type="text" class="custom-input" id="editImgLink">
+                            </div>
+
+                        </div>
+                        <div style="height: 100px;"></div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getDatabase, ref, onValue, update, remove } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyChvT-QmkL3RcbQcxeZigBE8M4ATGG6uIY",
+            authDomain: "fulltest-d2411.firebaseapp.com",
+            databaseURL: "https://fulltest-d2411-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "fulltest-d2411",
+            storageBucket: "fulltest-d2411.firebasestorage.app",
+            messagingSenderId: "901833319712",
+            appId: "1:901833319712:web:a1c9569118e99a9261e345",
+            measurementId: "G-N360EEQWF1"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+        
+        let allData = [];
+        const grid = document.getElementById('studentGrid');
+        const skeleton = document.getElementById('loadingSkeleton');
+        
+        // Modals
+        const detailModal = new bootstrap.Modal(document.getElementById('detailModal'));
+        const filterModal = new bootstrap.Modal(document.getElementById('filterModal'));
+        const statsModal = new bootstrap.Modal(document.getElementById('statsModal'));
+
+        // Init Skeleton
+        function renderSkeleton() {
+            skeleton.innerHTML = '';
+            for(let i=0; i<8; i++) {
+                const col = document.createElement('div');
+                col.className = 'col-6 col-md-4 col-lg-3';
+                col.innerHTML = `
+                    <div class="student-card border-0" style="background: var(--surface-color);">
+                        <div class="skeleton" style="width: 80px; height: 80px; border-radius: 50%; margin: 0 auto 15px; background: #e2e8f0;"></div>
+                        <div class="skeleton" style="width: 80%; height: 15px; margin: 0 auto 8px; background: #e2e8f0; border-radius: 4px;"></div>
+                        <div class="skeleton" style="width: 40%; height: 20px; margin: 0 auto; background: #e2e8f0; border-radius: 4px;"></div>
+                    </div>
+                `;
+                skeleton.appendChild(col);
+            }
+        }
+        renderSkeleton();
+
+        // Populate Schedule Selects
+        const scheduleOptions = ["", "Uptime", "ពេញម៉ោង", "ពេលយប់", "មួយព្រឹក", "មួយរសៀល"];
+        ["dayMon", "dayTue", "dayWed", "dayThu", "dayFri", "daySat", "daySun"].forEach(id => {
+            const select = document.getElementById(id);
+            scheduleOptions.forEach(opt => {
+                const option = document.createElement("option");
+                option.value = opt;
+                option.text = opt === "" ? "ជ្រើសរើស..." : opt;
+                select.appendChild(option);
+            });
+        });
+
+        // --- FIREBASE FETCH ---
+        const dbRef = ref(db, '/'); 
+        onValue(dbRef, (snapshot) => {
+            skeleton.style.display = 'none';
+            grid.style.display = 'flex';
+            
+            const data = snapshot.val();
+            if(data) {
+                allData = Object.keys(data).map(k => ({ key: k, ...data[k] }));
+                renderGrid(allData);
+            } else {
+                grid.innerHTML = `
+                    <div class="col-12 text-center py-5">
+                        <i class="fas fa-folder-open fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">មិនមានទិន្នន័យ (No Data)</p>
+                    </div>`;
+            }
+        });
+
+        function renderGrid(data) {
+            grid.innerHTML = '';
+            if(data.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-12 text-center py-5">
+                        <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">រកមិនឃើញទិន្នន័យ។</p>
+                    </div>`;
+                return;
+            }
+            data.forEach(student => {
+                const col = document.createElement('div');
+                col.className = 'col-6 col-md-4 col-lg-3';
+                
+                const imgSrc = student["Link code"] ? student["Link code"] : 'https://placehold.co/150x150/e2e8f0/64748b?text=NA';
+                const nameKh = student["គោត្តនាម និងនាម"] || 'Unknown';
+                const displayId = student["អត្តលេខ-DI"] || student.key;
+                
+                // Status Indicator Logic
+                let statusClass = 'bg-danger';
+                if((student["ស្ថានភាព"] || "").includes("កំពុង")) statusClass = 'bg-success';
+
+                col.innerHTML = `
+                    <div class="student-card">
+                        <div class="position-relative d-inline-block">
+                            <img src="${imgSrc}" class="card-img-circle" loading="lazy" onerror="this.src='https://placehold.co/150x150/e2e8f0/64748b?text=NA'">
+                            <div class="position-absolute border border-2 border-white rounded-circle ${statusClass}" style="width: 14px; height: 14px; bottom: 18px; right: 5px; box-shadow: 0 0 0 2px white;"></div>
+                        </div>
+                        <div class="student-name">${nameKh}</div>
+                        <div class="id-badge">${displayId}</div>
+                    </div>
+                `;
+                
+                col.querySelector('.student-card').addEventListener('click', () => openDetail(student));
+                grid.appendChild(col);
+            });
+        }
+
+        // --- NAVIGATION & UI EVENTS ---
+        
+        // Search
+        const searchOverlay = document.getElementById('searchOverlay');
+        const searchInput = document.getElementById('searchInput');
+        
+        document.getElementById('searchTriggerBtn').addEventListener('click', () => {
+            document.getElementById('headerContent').style.opacity = '0';
+            searchOverlay.classList.add('active');
+            setTimeout(() => searchInput.focus(), 100);
+        });
+
+        document.getElementById('closeSearchBtn').addEventListener('click', () => {
+            searchOverlay.classList.remove('active');
+            document.getElementById('headerContent').style.opacity = '1';
+            searchInput.value = '';
+            renderGrid(allData);
+        });
+
+        searchInput.addEventListener('input', (e) => {
+            const term = e.target.value.toLowerCase();
+            const filtered = allData.filter(s => {
+                const nameKh = (s["គោត្តនាម និងនាម"] || "").toLowerCase();
+                const nameEn = (s["អក្សរឡាតាំង"] || "").toLowerCase();
+                const id1 = String(s.key).toLowerCase();
+                const id2 = (s["អត្តលេខ-DI"] || "").toString().toLowerCase();
+                return nameKh.includes(term) || nameEn.includes(term) || id1.includes(term) || id2.includes(term);
+            });
+            renderGrid(filtered);
+        });
+
+        // Bottom Nav Actions
+        document.getElementById('navUsers').addEventListener('click', () => {
+            setActiveNav('navUsers');
+            renderGrid(allData);
+        });
+
+        document.getElementById('navFilter').addEventListener('click', () => {
+            setActiveNav('navFilter');
+            const container = document.getElementById('filterChipsContainer');
+            container.innerHTML = '';
+            const classes = [...new Set(allData.map(item => item['ថ្នាក់រៀន']).filter(c => c))].sort();
+            
+            if(classes.length === 0) container.innerHTML = '<p class="text-muted">មិនមានថ្នាក់រៀន។</p>';
+            
+            classes.forEach(cls => {
+                const chip = document.createElement('span');
+                chip.className = 'filter-chip';
+                chip.innerText = cls;
+                chip.onclick = () => {
+                    renderGrid(allData.filter(s => s['ថ្នាក់រៀន'] === cls));
+                    filterModal.hide();
+                };
+                container.appendChild(chip);
+            });
+            filterModal.show();
+        });
+
+        // STATS LOGIC
+        function countByField(data, fieldName) {
+            const counts = {};
+            data.forEach(item => {
+                const val = item[fieldName] ? item[fieldName].trim() : "Other";
+                counts[val] = (counts[val] || 0) + 1;
+            });
+            return counts;
+        }
+
+        function renderStatList(containerId, counts) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+            const sortedKeys = Object.keys(counts).sort();
+            
+            if(sortedKeys.length === 0) {
+                container.innerHTML = '<div class="text-muted small">មិនមានទិន្នន័យ</div>';
+                return;
+            }
+
+            sortedKeys.forEach(key => {
+                const div = document.createElement('div');
+                div.className = 'stat-list-item';
+                div.innerHTML = `
+                    <span>${key}</span>
+                    <span class="stat-badge">${counts[key]}</span>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        document.getElementById('navStats').addEventListener('click', () => {
+            setActiveNav('navStats');
+            
+            // Basic Counts
+            document.getElementById('statTotal').innerText = allData.length;
+            document.getElementById('statMale').innerText = allData.filter(s => s['ភេទ'] === 'ប្រុស').length;
+            document.getElementById('statFemale').innerText = allData.filter(s => s['ភេទ'] === 'ស្រី').length;
+            
+            // Advanced Counts
+            const genCounts = countByField(allData, "ជំនាន់");
+            renderStatList('genStatsContainer', genCounts);
+
+            const roleCounts = countByField(allData, "តួនាទីការងារ"); // Assumes 'តួនាទីការងារ' is the field key
+            renderStatList('roleStatsContainer', roleCounts);
+
+            const provinceCounts = countByField(allData, "ទីកន្លែងកំណើត "); // Note the space in key if exists in DB
+            renderStatList('provinceStatsContainer', provinceCounts);
+
+            statsModal.show();
+        });
+
+        function setActiveNav(id) {
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        // Back to top
+        const fab = document.getElementById('backToTopBtn');
+        window.onscroll = () => {
+            if (window.scrollY > 200) fab.classList.add('show');
+            else fab.classList.remove('show');
+        };
+        fab.addEventListener('click', () => window.scrollTo({top: 0, behavior: 'smooth'}));
+
+        // --- CRUD OPERATIONS ---
+
+        function openDetail(student) {
+            document.getElementById('editKey').value = student.key;
+            
+            // Header Info
+            const imgSrc = student["Link code"] || 'https://placehold.co/150x150/e2e8f0/64748b?text=NA';
+            document.getElementById('editImgPreview').src = imgSrc;
+            document.getElementById('headerName').innerText = student["គោត្តនាម និងនាម"] || 'No Name';
+            document.getElementById('headerId').innerText = (student["អត្តលេខ-DI"] || student.key);
+
+            // Mapping Fields (Key -> Element ID)
+            const map = {
+                "អត្តលេខ-DI": "editDiId", "អត្តលេខ-DUC": "editDucId", "គោត្តនាម និងនាម": "editNameKh",
+                "អក្សរឡាតាំង": "editNameEn", "ភេទ": "editGender", "ថ្ងៃខែឆ្នាំកំណើត": "editDob",
+                "ទីកន្លែងកំណើត ": "editPob", "ឪពុកម្តាយ": "editParents", "ស្ថានភាព": "editStatus",
+                "ជំនាន់": "editGeneration", "ឆ្នាំសិក្សា": "editYear", "ជំនាញ": "editMajor",
+                "ថ្នាក់រៀន": "editClass", "ក្រុម(DI)": "editGroupDI", "ROW": "editRow", "PC": "editPC",
+                "ផ្នែកការងារ": "editDepartment", "តួនាទីការងារ": "editRole", "តេឡេក្រាម": "editTelegram",
+                "Email (Link External)": "editEmail", "Link code": "editImgLink",
+                "ចន្ទ": "dayMon", "អង្គារ៍": "dayTue", "ពុធ": "dayWed", "ប្រហសប្បត្តិ៍": "dayThu",
+                "សុក្រ": "dayFri", "សៅរ៍": "daySat", "អាទិត្យ": "daySun"
+            };
+
+            for (const [key, id] of Object.entries(map)) {
+                if(document.getElementById(id)) {
+                    document.getElementById(id).value = student[key] || "";
+                }
+            }
+            
+            detailModal.show();
+        }
+
+        document.getElementById('btnSave').addEventListener('click', () => {
+            const key = document.getElementById('editKey').value;
+            const newData = {
+                "អត្តលេខ-DI": document.getElementById('editDiId').value,
+                "អត្តលេខ-DUC": document.getElementById('editDucId').value,
+                "គោត្តនាម និងនាម": document.getElementById('editNameKh').value,
+                "អក្សរឡាតាំង": document.getElementById('editNameEn').value,
+                "ភេទ": document.getElementById('editGender').value,
+                "ថ្ងៃខែឆ្នាំកំណើត": document.getElementById('editDob').value,
+                "ទីកន្លែងកំណើត ": document.getElementById('editPob').value,
+                "ឪពុកម្តាយ": document.getElementById('editParents').value,
+                "ស្ថានភាព": document.getElementById('editStatus').value,
+                "ជំនាន់": document.getElementById('editGeneration').value,
+                "ឆ្នាំសិក្សា": document.getElementById('editYear').value,
+                "ជំនាញ": document.getElementById('editMajor').value,
+                "ថ្នាក់រៀន": document.getElementById('editClass').value,
+                "ក្រុម(DI)": document.getElementById('editGroupDI').value,
+                "ROW": document.getElementById('editRow').value,
+                "PC": document.getElementById('editPC').value,
+                "ផ្នែកការងារ": document.getElementById('editDepartment').value,
+                "តួនាទីការងារ": document.getElementById('editRole').value,
+                "ចន្ទ": document.getElementById('dayMon').value,
+                "អង្គារ៍": document.getElementById('dayTue').value,
+                "ពុធ": document.getElementById('dayWed').value,
+                "ប្រហសប្បត្តិ៍": document.getElementById('dayThu').value,
+                "សុក្រ": document.getElementById('dayFri').value,
+                "សៅរ៍": document.getElementById('daySat').value,
+                "អាទិត្យ": document.getElementById('daySun').value,
+                "តេឡេក្រាម": document.getElementById('editTelegram').value,
+                "Email (Link External)": document.getElementById('editEmail').value,
+                "Link code": document.getElementById('editImgLink').value
+            };
+
+            update(ref(db, '/' + key), newData)
+                .then(() => {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'បានរក្សាទុក!',
+                        text: 'ទិន្នន័យត្រូវបានកែប្រែជោគជ័យ។',
+                        timer: 1500,
+                        showConfirmButton: false
+                    });
+                    detailModal.hide();
+                })
+                .catch((error) => Swal.fire('Error', error.message, 'error'));
+        });
+
+        document.getElementById('btnDelete').addEventListener('click', () => {
+            const key = document.getElementById('editKey').value;
+            Swal.fire({
+                title: 'លុបឈ្មោះសិស្ស?',
+                text: "តើអ្នកពិតជាចង់លុបមែនទេ? ទិន្នន័យមិនអាចយកមកវិញបានទេ។",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#ef4444',
+                cancelButtonColor: '#94a3b8',
+                confirmButtonText: 'បាទ/ចាស លុប!',
+                cancelButtonText: 'ទេ'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    remove(ref(db, '/' + key))
+                        .then(() => {
+                            Swal.fire('លុបជោគជ័យ!', 'ទិន្នន័យត្រូវបានលុប។', 'success');
+                            detailModal.hide();
+                        })
+                        .catch((error) => Swal.fire('Error', error.message, 'error'));
+                }
+            });
+        });
+
+        // Image Preview Live
+        document.getElementById('editImgLink').addEventListener('input', (e) => {
+            document.getElementById('editImgPreview').src = e.target.value;
+        });
+    </script>
+</body>
+</html>
